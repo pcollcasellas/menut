@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->app->setLocale('ca');
         Carbon::setLocale('ca');
     }
 }
