@@ -5,7 +5,9 @@ namespace App\Livewire;
 use App\Enums\MealType;
 use App\Livewire\Concerns\BelongsToHousehold;
 use App\Models\MenuItem;
+use App\Models\SchoolMenuDay;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -92,6 +94,22 @@ class WeeklyMenu extends Component
         return $days;
     }
 
+    /**
+     * School menu of the visible week, keyed by date.
+     *
+     * @return Collection<string, SchoolMenuDay>
+     */
+    public function getSchoolDays(): Collection
+    {
+        $start = Carbon::parse($this->currentWeekStart);
+
+        return SchoolMenuDay::where('household_id', $this->householdId())
+            ->whereDate('date', '>=', $start)
+            ->whereDate('date', '<=', $start->copy()->addDays(6))
+            ->get()
+            ->keyBy(fn (SchoolMenuDay $day) => $day->date->format('Y-m-d'));
+    }
+
     public function getMenuItems(): array
     {
         $start = Carbon::parse($this->currentWeekStart);
@@ -116,6 +134,7 @@ class WeeklyMenu extends Component
         return view('livewire.weekly-menu', [
             'weekDays' => $this->getWeekDays(),
             'menuItems' => $this->getMenuItems(),
+            'schoolDays' => $this->getSchoolDays(),
         ]);
     }
 }
