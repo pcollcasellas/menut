@@ -1,4 +1,4 @@
-<div>
+<div wire:poll.10s.visible>
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <flux:heading size="xl">Llista de la Compra</flux:heading>
@@ -123,48 +123,43 @@
                 </flux:text>
             </div>
         @else
-            <ul class="divide-y divide-stone-200">
-                @foreach($this->toBuyItems as $item)
-                    <li class="p-4 hover:bg-stone-50 transition-colors">
-                        <div class="flex items-center gap-3">
-                            {{-- Checkbox to mark as bought --}}
-                            <button
-                                type="button"
-                                wire:click="toggleBought({{ $item->id }})"
-                                class="flex-shrink-0 w-5 h-5 rounded border-2 border-stone-300 hover:border-forest-500 hover:bg-forest-50 transition-colors focus:outline-none focus:ring-2 focus:ring-forest-500 focus:ring-offset-2"
-                                title="Marcar com a comprat"
-                            >
-                            </button>
-                            {{-- Item name --}}
-                            <flux:text class="flex-1 text-stone-800">{{ $item->name }}</flux:text>
-                            {{-- Quantity controls --}}
-                            <div class="flex items-center gap-2">
+            @foreach($this->itemsBySection as $sectionValue => $items)
+                @php($section = \App\Enums\GrocerySection::from($sectionValue))
+                <section wire:key="section-{{ $sectionValue }}">
+                    <h3 class="bg-stone-50 border-b border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700">{{ $section->label() }}</h3>
+                    <ul class="divide-y divide-stone-200 border-b border-stone-200">
+                        @foreach($items as $item)
+                            <li wire:key="item-{{ $item->id }}" class="flex items-center gap-1 pr-2 hover:bg-stone-50 transition-colors">
                                 <button
                                     type="button"
-                                    wire:click="decrementQuantity({{ $item->id }})"
-                                    class="w-6 h-6 flex items-center justify-center text-stone-400 hover:text-stone-600 transition-colors focus:outline-none"
-                                    title="Reduir quantitat"
+                                    wire:click="toggleBought({{ $item->id }})"
+                                    class="group flex min-h-[52px] flex-1 items-center gap-3 px-4 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest-500"
+                                    title="Marcar com a comprat"
                                 >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
-                                    </svg>
+                                    <span class="h-5 w-5 shrink-0 rounded border-2 border-stone-300 group-hover:border-forest-500 group-hover:bg-forest-50" aria-hidden="true"></span>
+                                    <span class="text-sm text-stone-800">{{ $item->name }}</span>
                                 </button>
-                                <span class="w-6 text-center font-medium text-stone-700">{{ $item->quantity }}</span>
-                                <button
-                                    type="button"
-                                    wire:click="incrementQuantity({{ $item->id }})"
-                                    class="w-6 h-6 flex items-center justify-center text-stone-400 hover:text-stone-600 transition-colors focus:outline-none"
-                                    title="Augmentar quantitat"
-                                >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                                    </svg>
+                                <label class="relative flex h-11 w-8 items-center justify-center text-stone-500 hover:text-stone-700" title="Canviar de secció">
+                                    <flux:icon.tag variant="micro" />
+                                    <span class="sr-only">Secció de {{ $item->name }}</span>
+                                    <select wire:change="changeSection({{ $item->id }}, $event.target.value)" class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+                                        @foreach(\App\Enums\GrocerySection::cases() as $option)
+                                            <option value="{{ $option->value }}" @selected($option === $section)>{{ $option->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <button type="button" wire:click="decrementQuantity({{ $item->id }})" class="flex h-11 w-9 items-center justify-center text-stone-500 hover:text-stone-700" aria-label="Reduir la quantitat de {{ $item->name }}">
+                                    <flux:icon.minus variant="micro" />
                                 </button>
-                            </div>
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
+                                <span class="w-5 text-center text-sm font-medium text-stone-700">{{ $item->quantity }}</span>
+                                <button type="button" wire:click="incrementQuantity({{ $item->id }})" class="flex h-11 w-9 items-center justify-center text-stone-500 hover:text-stone-700" aria-label="Augmentar la quantitat de {{ $item->name }}">
+                                    <flux:icon.plus variant="micro" />
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
         @endif
     </div>
 
@@ -192,7 +187,7 @@
 
             <ul x-show="expanded" x-collapse class="divide-y divide-stone-200">
                 @foreach($this->boughtItems as $item)
-                    <li class="p-4 hover:bg-stone-50 transition-colors">
+                    <li wire:key="bought-{{ $item->id }}" class="p-4 hover:bg-stone-50 transition-colors">
                         <div class="flex items-center gap-3">
                             {{-- Checked checkbox --}}
                             <button

@@ -15,6 +15,10 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+Route::view('today', 'today')
+    ->middleware(['auth', 'verified'])
+    ->name('today');
+
 Route::view('recipes', 'recipes')
     ->middleware(['auth'])
     ->name('recipes');

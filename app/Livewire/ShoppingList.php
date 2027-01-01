@@ -2,11 +2,15 @@
 
 namespace App\Livewire;
 
+use App\Enums\GrocerySection;
 use App\Enums\MealType;
 use App\Livewire\Concerns\BelongsToHousehold;
+use App\Models\Ingredient;
 use App\Models\MenuItem;
 use App\Models\ShoppingListItem;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -44,6 +48,43 @@ class ShoppingList extends Component
             ->where('is_bought', false)
             ->orderBy('name')
             ->get();
+    }
+
+    /**
+     * Items to buy grouped by supermarket section, in the order of the sections.
+     *
+     * @return Collection<string, Collection<int, ShoppingListItem>>
+     */
+    #[Computed]
+    public function itemsBySection(): Collection
+    {
+        $chosenSections = Ingredient::where('household_id', $this->householdId())
+            ->whereNotNull('section')
+            ->get()
+            ->mapWithKeys(fn (Ingredient $ingredient) => [Str::lower($ingredient->name) => $ingredient->section]);
+
+        $grouped = $this->toBuyItems->groupBy(
+            fn (ShoppingListItem $item) => ($chosenSections->get(Str::lower($item->name)) ?? GrocerySection::guess($item->name))->value,
+        );
+
+        return collect(GrocerySection::cases())
+            ->mapWithKeys(fn (GrocerySection $section) => [$section->value => $grouped->get($section->value)])
+            ->filter();
+    }
+
+    /**
+     * Move a product to another section and remember it for the next times.
+     */
+    public function changeSection(int $itemId, string $section): void
+    {
+        $item = ShoppingListItem::where('household_id', $this->householdId())->findOrFail($itemId);
+        $newSection = GrocerySection::tryFrom($section);
+
+        if (! $newSection) {
+            return;
+        }
+
+        Ingredient::findOrCreateForHousehold($this->householdId(), $item->name)->update(['section' => $newSection]);
     }
 
     #[Computed]

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GrocerySection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +15,15 @@ class Ingredient extends Model
     protected $fillable = [
         'household_id',
         'name',
+        'section',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'section' => GrocerySection::class,
+        ];
+    }
 
     public function household(): BelongsTo
     {
