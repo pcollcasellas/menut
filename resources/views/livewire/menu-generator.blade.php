@@ -20,7 +20,7 @@
                 <div class="space-y-4">
                     @foreach(collect($suggestions)->groupBy(fn ($suggestion) => explode('_', $suggestion['slot'])[0]) as $date => $meals)
                         <div wire:key="day-{{ $date }}">
-                            <h3 class="mb-2 text-sm font-semibold capitalize text-stone-800">{{ \Carbon\Carbon::parse($date)->translatedFormat('l j F') }}</h3>
+                            <h3 class="mb-2 text-sm font-semibold first-letter:uppercase text-stone-800">{{ \Carbon\Carbon::parse($date)->translatedFormat('l j F') }}</h3>
                             <div class="grid gap-3 sm:grid-cols-2">
                                 @foreach($meals as $meal)
                                     @php([, $mealType] = \App\Services\Ai\MenuPlanner::parseSlot($meal['slot']))

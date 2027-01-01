@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Menut') }}</title>
@@ -59,16 +59,18 @@
             @endif
 
             <!-- Page Content -->
-            <main class="animate-fade-in pb-16 sm:pb-0">
+            <main class="animate-fade-in pb-24 sm:pb-0">
                 {{ $slot }}
             </main>
 
             <!-- Footer -->
-            <footer class="fixed inset-x-0 bottom-0 z-20 border-t border-cream-200 bg-cream-50/90 py-3 text-center backdrop-blur-sm sm:static sm:z-auto sm:mt-auto sm:border-t-0 sm:bg-transparent sm:py-6 sm:backdrop-blur-0">
-                <p class="text-xs text-bark-500 sm:text-sm">
+            <footer class="hidden py-6 text-center sm:mt-auto sm:block">
+                <p class="text-sm text-bark-500">
                     Menut &middot; Organitzador de menús setmanals
                 </p>
             </footer>
+
+            <x-bottom-navigation />
         </div>
 
         <!-- Flux Scripts -->

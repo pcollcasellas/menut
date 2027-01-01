@@ -31,6 +31,9 @@ new class extends Component
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-1 sm:-my-px sm:ms-8 sm:flex">
+                    <a href="{{ route('today') }}" wire:navigate class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('today') ? 'text-forest-700 bg-forest-50' : 'text-bark-600 hover:text-bark-800 hover:bg-cream-100' }}">
+                        Avui
+                    </a>
                     <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('dashboard') ? 'text-forest-700 bg-forest-50' : 'text-bark-600 hover:text-bark-800 hover:bg-cream-100' }}">
                         Menú Setmanal
                     </a>
