@@ -69,9 +69,9 @@ class WeeklyMenu extends Component
         // This will trigger a re-render
     }
 
-    public function openTemplates(): void
+    public function openGenerator(): void
     {
-        $this->dispatch('open-template-manager', weekStart: $this->currentWeekStart);
+        $this->dispatch('open-menu-generator', weekStart: $this->currentWeekStart);
     }
 
     public function getWeekDays(): array

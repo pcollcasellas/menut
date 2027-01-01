@@ -22,12 +22,14 @@ class Recipe extends Model
         'ingredients',
         'instructions',
         'type',
+        'is_favorite',
     ];
 
     protected function casts(): array
     {
         return [
             'type' => RecipeType::class,
+            'is_favorite' => 'boolean',
         ];
     }
 

@@ -186,6 +186,13 @@ class RecipeManager extends Component
         Recipe::where('household_id', $this->householdId())->findOrFail($id)->delete();
     }
 
+    public function toggleFavorite(int $id): void
+    {
+        $recipe = Recipe::where('household_id', $this->householdId())->findOrFail($id);
+
+        $recipe->update(['is_favorite' => ! $recipe->is_favorite]);
+    }
+
     public function cancel(): void
     {
         $this->resetForm();

@@ -168,6 +168,16 @@
                                 @endif
                             </div>
                             <div class="flex items-center gap-1 ml-4">
+                                <flux:button
+                                    wire:click="toggleFavorite({{ $recipe->id }})"
+                                    variant="ghost"
+                                    icon="star"
+                                    icon:variant="{{ $recipe->is_favorite ? 'solid' : 'outline' }}"
+                                    square
+                                    size="sm"
+                                    aria-label="{{ $recipe->is_favorite ? 'Treure de preferides' : 'Marcar com a preferida' }}"
+                                    aria-pressed="{{ $recipe->is_favorite ? 'true' : 'false' }}"
+                                />
                                 <flux:button wire:click="edit({{ $recipe->id }})" variant="ghost" icon="pencil" square size="sm" />
                                 <flux:button
                                     wire:click="delete({{ $recipe->id }})"
