@@ -39,6 +39,11 @@ class Household extends Model
         return $this->hasMany(Ingredient::class);
     }
 
+    public function schoolMenuDays(): HasMany
+    {
+        return $this->hasMany(SchoolMenuDay::class);
+    }
+
     public function shoppingListItems(): HasMany
     {
         return $this->hasMany(ShoppingListItem::class);

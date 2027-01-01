@@ -40,6 +40,9 @@ new class extends Component
                     <a href="{{ route('recipes') }}" wire:navigate class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('recipes') ? 'text-forest-700 bg-forest-50' : 'text-bark-600 hover:text-bark-800 hover:bg-cream-100' }}">
                         Receptes
                     </a>
+                    <a href="{{ route('school-menu') }}" wire:navigate class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-xl transition-colors {{ request()->routeIs('school-menu') ? 'text-forest-700 bg-forest-50' : 'text-bark-600 hover:text-bark-800 hover:bg-cream-100' }}">
+                        Escola
+                    </a>
                 </div>
             </div>
 

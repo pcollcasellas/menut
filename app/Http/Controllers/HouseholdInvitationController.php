@@ -7,6 +7,7 @@ use App\Models\HouseholdInvitation;
 use App\Models\MenuItem;
 use App\Models\MenuTemplate;
 use App\Models\Recipe;
+use App\Models\SchoolMenuDay;
 use Illuminate\Support\Facades\DB;
 
 class HouseholdInvitationController extends Controller
@@ -75,6 +76,13 @@ class HouseholdInvitationController extends Controller
 
             // Move user's templates to new household
             MenuTemplate::where('household_id', $oldHouseholdId)
+                ->update(['household_id' => $newHouseholdId]);
+
+            // Move the school menu, keeping the target household's version of repeated days
+            SchoolMenuDay::where('household_id', $oldHouseholdId)
+                ->whereIn('date', SchoolMenuDay::where('household_id', $newHouseholdId)->select('date'))
+                ->delete();
+            SchoolMenuDay::where('household_id', $oldHouseholdId)
                 ->update(['household_id' => $newHouseholdId]);
 
             // Update user's household

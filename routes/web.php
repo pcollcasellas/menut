@@ -23,6 +23,10 @@ Route::view('shopping-list', 'shopping-list')
     ->middleware(['auth'])
     ->name('shopping-list');
 
+Route::view('school-menu', 'school-menu')
+    ->middleware(['auth'])
+    ->name('school-menu');
+
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');

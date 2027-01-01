@@ -78,6 +78,9 @@
                                 <span class="px-2 py-1 text-xs font-medium text-emerald-700 bg-emerald-100 rounded-full">Avui</span>
                             @endif
                         </div>
+                        @if($schoolDays->has($day->format('Y-m-d')))
+                            <x-school-menu-day :day="$schoolDays->get($day->format('Y-m-d'))" class="mx-4 mt-3" />
+                        @endif
                         <div class="grid grid-cols-{{ count($this->mealTypes) }} divide-x divide-stone-200 overflow-visible">
                             @foreach($this->mealTypes as $mealType)
                                 <div class="p-4 overflow-visible {{ $day->isToday() ? 'bg-emerald-50/50' : '' }}">
@@ -104,6 +107,15 @@
                             <div class="text-lg font-semibold {{ $day->isToday() ? 'text-emerald-600' : 'text-stone-700' }}">{{ $day->format('d') }}</div>
                         </div>
                     @endforeach
+                    @if($schoolDays->isNotEmpty())
+                        @foreach($weekDays as $day)
+                            <div>
+                                @if($schoolDays->has($day->format('Y-m-d')))
+                                    <x-school-menu-day :day="$schoolDays->get($day->format('Y-m-d'))" class="h-full" />
+                                @endif
+                            </div>
+                        @endforeach
+                    @endif
                     @foreach($this->mealTypes as $mealType)
                         @foreach($weekDays as $day)
                             <div class="min-h-[100px] overflow-visible {{ $day->isToday() ? 'bg-emerald-50 ring-2 ring-emerald-200' : 'bg-white' }} border border-stone-200 rounded-lg p-3">
