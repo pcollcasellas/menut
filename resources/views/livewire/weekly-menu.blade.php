@@ -60,7 +60,7 @@
                     <flux:button wire:click="nextWeek" variant="ghost" icon="chevron-right" square class="w-12 h-12 sm:w-auto sm:h-auto" />
                 </div>
                 <div class="mt-3 flex justify-center gap-2 sm:mt-0 sm:justify-end">
-                    <flux:button wire:click="openTemplates" variant="outline" icon="document-duplicate" size="sm">Plantilles</flux:button>
+                    <flux:button wire:click="openGenerator" variant="outline" icon="sparkles" size="sm">Generar menú</flux:button>
                     <flux:button wire:click="goToToday" variant="outline" size="sm">Avui</flux:button>
                 </div>
             </div>
@@ -132,6 +132,4 @@
             </div>
         </div>
     </div>
-
-    <livewire:template-manager />
 </div>

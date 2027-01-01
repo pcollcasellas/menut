@@ -6,6 +6,8 @@ use App\Enums\MealType;
 use App\Livewire\Concerns\BelongsToHousehold;
 use App\Models\MenuItem;
 use App\Models\Recipe;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -120,6 +122,33 @@ class MealSlot extends Component
         return Recipe::with('ingredientItems')->find($this->selectedRecipeId);
     }
 
+    /**
+     * Favourite recipes and those not planned for a while, shown before searching.
+     *
+     * @return Collection<int, Recipe>
+     */
+    private function suggestedRecipes(): Collection
+    {
+        if (! $this->showSelector || trim($this->searchQuery) !== '') {
+            return collect();
+        }
+
+        $recentlyPlanned = MenuItem::where('household_id', $this->householdId())
+            ->whereNotNull('recipe_id')
+            ->whereDate('date', '>=', Carbon::parse($this->date)->subDays(7))
+            ->whereDate('date', '<=', Carbon::parse($this->date)->addDays(7))
+            ->pluck('recipe_id');
+
+        return Recipe::where('household_id', $this->householdId())
+            ->where('type', $this->mealTypeEnum->recipeType())
+            ->whereNotIn('id', $recentlyPlanned)
+            ->withMax('menuItems', 'date')
+            ->orderByDesc('is_favorite')
+            ->orderBy('menu_items_max_date')
+            ->limit(4)
+            ->get();
+    }
+
     public function render()
     {
         $recipesQuery = Recipe::where('household_id', $this->householdId())
@@ -131,6 +160,7 @@ class MealSlot extends Component
 
         return view('livewire.meal-slot', [
             'currentRecipe' => $this->getCurrentRecipe(),
+            'suggestedRecipes' => $this->suggestedRecipes(),
             'recipes' => $recipesQuery->orderBy('name')->get(),
         ]);
     }
