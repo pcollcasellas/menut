@@ -3,7 +3,7 @@
         <div class="space-y-5">
             <div class="pr-8">
                 <flux:heading size="lg">Generar menú</flux:heading>
-                <flux:text class="mt-1">La IA mira els menús anteriors, les vostres receptes i el menú de l'escola, i proposa plats per als àpats que queden buits.</flux:text>
+                <flux:text class="mt-1">La IA mira els menús anteriors, {{ auth()->user()->household->school_menu_enabled ? 'les vostres receptes i el menú de l\'escola' : 'i les vostres receptes' }}, i proposa plats per als àpats que queden buits.</flux:text>
             </div>
 
             @if($errorMessage)

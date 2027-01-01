@@ -19,7 +19,6 @@ class SchoolMenuDayFactory extends Factory
             'household_id' => Household::factory(),
             'date' => now()->format('Y-m-d'),
             'dishes' => ['Crema de carbassa', 'Pollastre al forn', 'Fruita de temporada'],
-            'snack' => 'Pa amb oli',
             'is_closed' => false,
             'note' => null,
         ];
@@ -29,7 +28,6 @@ class SchoolMenuDayFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'dishes' => [],
-            'snack' => null,
             'is_closed' => true,
             'note' => $note,
         ]);

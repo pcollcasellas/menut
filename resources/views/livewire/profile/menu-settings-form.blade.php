@@ -7,9 +7,12 @@ new class extends Component
 {
     public bool $showBreakfast = false;
 
+    public bool $schoolMenuEnabled = true;
+
     public function mount(): void
     {
         $this->showBreakfast = Auth::user()->show_breakfast ?? false;
+        $this->schoolMenuEnabled = Auth::user()->household->school_menu_enabled;
     }
 
     public function updateMenuSettings(): void
@@ -17,6 +20,13 @@ new class extends Component
         $user = Auth::user();
         $user->show_breakfast = $this->showBreakfast;
         $user->save();
+
+        $household = $user->household;
+        $household->update(['school_menu_enabled' => $this->schoolMenuEnabled]);
+
+        if ($household->wasChanged('school_menu_enabled')) {
+            $this->redirectRoute('profile', navigate: true);
+        }
 
         $this->dispatch('menu-settings-updated');
     }
@@ -39,6 +49,13 @@ new class extends Component
                 wire:model="showBreakfast"
                 label="Mostrar esmorzar"
                 description="Afegeix una fila d'esmorzar al menú setmanal" />
+        </flux:field>
+
+        <flux:field>
+            <flux:switch
+                wire:model="schoolMenuEnabled"
+                label="Menú de l'escola"
+                description="Mostra el dinar de l'escola i el té en compte en generar el menú. Val per a tota la llar; si el desactives, els menús desats no s'esborren." />
         </flux:field>
 
         <div class="flex items-center gap-4">

@@ -13,7 +13,6 @@ return new class extends Migration
             $table->foreignId('household_id')->constrained()->cascadeOnDelete();
             $table->date('date');
             $table->json('dishes');
-            $table->string('snack')->nullable();
             $table->boolean('is_closed')->default(false);
             $table->string('note')->nullable();
             $table->timestamps();

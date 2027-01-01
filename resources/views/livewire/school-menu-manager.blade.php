@@ -35,10 +35,7 @@
                     @if($day['is_closed'])
                         <flux:input wire:model="days.{{ $index }}.note" label="Motiu" placeholder="Festiu" />
                     @else
-                        <div class="grid gap-3 sm:grid-cols-2">
-                            <flux:textarea wire:model="days.{{ $index }}.dishes" label="Dinar" rows="3" />
-                            <flux:input wire:model="days.{{ $index }}.snack" label="Berenar" />
-                        </div>
+                        <flux:textarea wire:model="days.{{ $index }}.dishes" label="Dinar" rows="3" />
                     @endif
                 </div>
             @endforeach

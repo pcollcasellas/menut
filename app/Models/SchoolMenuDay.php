@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +15,6 @@ class SchoolMenuDay extends Model
         'household_id',
         'date',
         'dishes',
-        'snack',
         'is_closed',
         'note',
     ];
@@ -26,6 +26,15 @@ class SchoolMenuDay extends Model
             'dishes' => 'array',
             'is_closed' => 'boolean',
         ];
+    }
+
+    /**
+     * Days of a household, as long as it has the school menu turned on.
+     */
+    public function scopeVisibleTo(Builder $query, int $householdId): void
+    {
+        $query->where('household_id', $householdId)
+            ->whereRelation('household', 'school_menu_enabled', true);
     }
 
     public function household(): BelongsTo

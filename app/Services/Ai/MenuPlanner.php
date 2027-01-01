@@ -147,7 +147,7 @@ class MenuPlanner
             ->get()
             ->map($menuLine);
 
-        $schoolDays = SchoolMenuDay::where('household_id', $householdId)
+        $schoolDays = SchoolMenuDay::visibleTo($householdId)
             ->where('is_closed', false)
             ->whereDate('date', '>=', $start)
             ->whereDate('date', '<=', $end)

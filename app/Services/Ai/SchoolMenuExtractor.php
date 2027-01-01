@@ -13,7 +13,7 @@ class SchoolMenuExtractor
     /**
      * Read a monthly school menu from a photo or PDF.
      *
-     * @return array{days: array<int, array{date: string, dishes: array<int, string>, snack: ?string, is_closed: bool, note: ?string}>}
+     * @return array{days: array<int, array{date: string, dishes: array<int, string>, is_closed: bool, note: ?string}>}
      *
      * @throws AiException
      */
@@ -46,11 +46,10 @@ class SchoolMenuExtractor
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array<int, array{date: string, dishes: array<int, string>, snack: ?string, is_closed: bool, note: ?string}>
+     * @return array<int, array{date: string, dishes: array<int, string>, is_closed: bool, note: ?string}>
      */
     private function normalize(array $data): array
     {
-        $snacks = collect($data['weekly_snacks'] ?? [])->pluck('snack', 'weekday');
         $days = [];
 
         foreach ($data['days'] ?? [] as $day) {
@@ -71,12 +70,9 @@ class SchoolMenuExtractor
                 continue;
             }
 
-            $snack = $day['snack'] ?? $snacks->get(CarbonImmutable::parse($date)->dayOfWeekIso);
-
             $days[$date] = [
                 'date' => $date,
                 'dishes' => $isClosed ? [] : $dishes,
-                'snack' => $isClosed || blank($snack) ? null : Str::limit(Str::squish($snack), 250),
                 'is_closed' => $isClosed,
                 'note' => blank($day['note'] ?? null) ? null : Str::limit(Str::squish($day['note']), 250),
             ];
@@ -98,7 +94,7 @@ class SchoolMenuExtractor
         - Crea una entrada per a cada dia amb contingut. Comprova que el dia de la setmana de la columna coincideix amb la data.
         - "dishes" són els plats en l'ordre del menú (primer, segon, postres), un per element, amb el text original. Si un plat ocupa dues línies, ajunta-les.
         - Els dies marcats com a festiu, vacances o sense servei porten is_closed = true, dishes buit i el motiu a "note".
-        - Si hi ha un berenar que es repeteix cada setmana per columnes, posa'l a "weekly_snacks" (weekday: 1 = dilluns ... 7 = diumenge). Si el berenar és específic d'un dia, posa'l al "snack" d'aquell dia.
+        - Transcriu només el dinar. Ignora els berenars i els esmorzars.
         - Ignora els peus de pàgina, la publicitat i les notes generals. No inventis plats: si no pots llegir un dia, no l'incloguis.
         - Si el fitxer no és un menú, retorna "days" buit.
         PROMPT;
@@ -114,32 +110,19 @@ class SchoolMenuExtractor
         return [
             'type' => 'object',
             'additionalProperties' => false,
-            'required' => ['days', 'weekly_snacks'],
+            'required' => ['days'],
             'properties' => [
                 'days' => [
                     'type' => 'array',
                     'items' => [
                         'type' => 'object',
                         'additionalProperties' => false,
-                        'required' => ['date', 'dishes', 'snack', 'is_closed', 'note'],
+                        'required' => ['date', 'dishes', 'is_closed', 'note'],
                         'properties' => [
                             'date' => ['type' => 'string', 'description' => 'Data en format AAAA-MM-DD'],
                             'dishes' => ['type' => 'array', 'items' => ['type' => 'string']],
-                            'snack' => $nullableString,
                             'is_closed' => ['type' => 'boolean'],
                             'note' => $nullableString,
-                        ],
-                    ],
-                ],
-                'weekly_snacks' => [
-                    'type' => 'array',
-                    'items' => [
-                        'type' => 'object',
-                        'additionalProperties' => false,
-                        'required' => ['weekday', 'snack'],
-                        'properties' => [
-                            'weekday' => ['type' => 'integer'],
-                            'snack' => ['type' => 'string'],
                         ],
                     ],
                 ],
