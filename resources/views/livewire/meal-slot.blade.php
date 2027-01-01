@@ -60,6 +60,11 @@
                 @endif
             </div>
         </flux:modal>
+    @elseif($customText)
+        <!-- Text lliure -->
+        <button wire:click="toggleSelector" class="w-full min-h-[44px] rounded-lg bg-cream-200 p-3 md:p-2 text-left text-sm md:text-xs font-medium text-bark-800 hover:bg-cream-300 transition-colors">
+            {{ $customText }}
+        </button>
     @else
         <!-- Botó per afegir recepta -->
         <button wire:click="toggleSelector" class="w-full p-3 md:p-2 min-h-[44px] rounded-lg border-2 border-dashed border-stone-300 hover:border-emerald-400 hover:bg-emerald-50 transition-colors">

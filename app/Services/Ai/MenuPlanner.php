@@ -138,7 +138,7 @@ class MenuPlanner
         $start = CarbonImmutable::parse($weekStart);
         $end = $start->addDays(6);
 
-        $menuLine = fn (MenuItem $item) => "{$item->date->format('Y-m-d')} ({$this->weekday($item->date)}) {$item->meal_type->label()}: {$item->recipe?->name}";
+        $menuLine = fn (MenuItem $item) => "{$item->date->format('Y-m-d')} ({$this->weekday($item->date)}) {$item->meal_type->label()}: {$item->label()}";
         $menuItems = fn (CarbonImmutable $from, CarbonImmutable $to) => MenuItem::with('recipe')
             ->where('household_id', $householdId)
             ->whereDate('date', '>=', $from)

@@ -14,6 +14,7 @@ class MenuItem extends Model
         'date',
         'meal_type',
         'recipe_id',
+        'custom_text',
         'shopping_list_added_at',
     ];
 
@@ -29,10 +30,18 @@ class MenuItem extends Model
     protected static function booted(): void
     {
         static::updating(function (MenuItem $menuItem) {
-            if ($menuItem->isDirty('recipe_id')) {
+            if ($menuItem->isDirty(['recipe_id', 'custom_text'])) {
                 $menuItem->shopping_list_added_at = null;
             }
         });
+    }
+
+    /**
+     * Name shown in the menu: the recipe, or the free text when there is none.
+     */
+    public function label(): string
+    {
+        return $this->recipe?->name ?? $this->custom_text ?? '';
     }
 
     public function household(): BelongsTo
