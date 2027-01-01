@@ -615,4 +615,91 @@ class ShoppingListTest extends TestCase
         Livewire::test(ShoppingList::class)
             ->call('deleteItem', $item->id);
     }
+
+    public function test_adding_from_recipes_twice_does_not_duplicate_quantities(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $this->createMenuItemWithIngredient($user, 'Ceba');
+
+        Livewire::test(ShoppingList::class)
+            ->call('addFromRecipes')
+            ->call('addFromRecipes')
+            ->assertSet('addedMessage', 'No hi ha ingredients nous per afegir en aquestes dates.');
+
+        $this->assertSame(1, ShoppingListItem::where('name', 'Ceba')->sole()->quantity);
+    }
+
+    public function test_can_explicitly_add_already_added_meals_again(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $this->createMenuItemWithIngredient($user, 'Ceba');
+
+        Livewire::test(ShoppingList::class)
+            ->call('addFromRecipes')
+            ->set('includeAlreadyAdded', true)
+            ->call('addFromRecipes')
+            ->assertSet('includeAlreadyAdded', false);
+
+        $this->assertSame(2, ShoppingListItem::where('name', 'Ceba')->sole()->quantity);
+    }
+
+    public function test_clearing_the_list_allows_adding_the_same_meals_again(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $this->createMenuItemWithIngredient($user, 'Ceba');
+
+        Livewire::test(ShoppingList::class)
+            ->call('addFromRecipes')
+            ->call('clearAll')
+            ->call('addFromRecipes');
+
+        $this->assertSame(1, ShoppingListItem::where('name', 'Ceba')->sole()->quantity);
+    }
+
+    public function test_changing_the_recipe_makes_the_meal_available_to_add_again(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $menuItem = $this->createMenuItemWithIngredient($user, 'Ceba');
+
+        Livewire::test(ShoppingList::class)->call('addFromRecipes');
+        $this->assertNotNull($menuItem->refresh()->shopping_list_added_at);
+
+        $menuItem->update(['recipe_id' => Recipe::factory()->create(['user_id' => $user->id])->id]);
+
+        $this->assertNull($menuItem->refresh()->shopping_list_added_at);
+    }
+
+    public function test_meals_without_ingredients_are_not_marked_as_added(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $menuItem = $this->createMenuItemWithIngredient($user, null);
+
+        Livewire::test(ShoppingList::class)->call('addFromRecipes');
+
+        $this->assertNull($menuItem->refresh()->shopping_list_added_at);
+    }
+
+    private function createMenuItemWithIngredient(User $user, ?string $ingredientName): MenuItem
+    {
+        $recipe = Recipe::factory()->create(['user_id' => $user->id]);
+
+        if ($ingredientName !== null) {
+            $recipe->ingredientItems()->attach(
+                Ingredient::findOrCreateForHousehold($user->household_id, $ingredientName)
+            );
+        }
+
+        return MenuItem::create([
+            'household_id' => $user->household_id,
+            'user_id' => $user->id,
+            'date' => Carbon::now()->format('Y-m-d'),
+            'meal_type' => 'lunch',
+            'recipe_id' => $recipe->id,
+        ]);
+    }
 }

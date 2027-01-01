@@ -49,5 +49,8 @@
                 {{ $slot }}
             </div>
         </div>
+
+        <!-- Flux Scripts (needed before wire:navigate takes the user to the app) -->
+        @fluxScripts
     </body>
 </html>

@@ -14,6 +14,7 @@ class MenuItem extends Model
         'date',
         'meal_type',
         'recipe_id',
+        'shopping_list_added_at',
     ];
 
     protected function casts(): array
@@ -21,7 +22,17 @@ class MenuItem extends Model
         return [
             'date' => 'date',
             'meal_type' => MealType::class,
+            'shopping_list_added_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(function (MenuItem $menuItem) {
+            if ($menuItem->isDirty('recipe_id')) {
+                $menuItem->shopping_list_added_at = null;
+            }
+        });
     }
 
     public function household(): BelongsTo
