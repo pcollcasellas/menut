@@ -9,9 +9,6 @@
             @foreach($day->dishes as $dish)
                 <li>{{ $dish }}</li>
             @endforeach
-            @if($day->snack)
-                <li><span class="font-medium">Berenar:</span> {{ $day->snack }}</li>
-            @endif
         </ul>
     @endif
 </div>

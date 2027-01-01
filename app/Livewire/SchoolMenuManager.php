@@ -32,7 +32,7 @@ class SchoolMenuManager extends Component
     public bool $editing = false;
 
     /**
-     * @var array<int, array{date: string, dishes: string, snack: string, is_closed: bool, note: string}>
+     * @var array<int, array{date: string, dishes: string, is_closed: bool, note: string}>
      */
     public array $days = [];
 
@@ -155,7 +155,7 @@ class SchoolMenuManager extends Component
             ->map(fn (int $number) => $start->copy()->day($number))
             ->filter(fn (Carbon $date) => $date->isWeekday() || $saved->has($date->format('Y-m-d')))
             ->map(fn (Carbon $date) => $this->toFormRow(
-                $saved->get($date->format('Y-m-d'))?->only(['dishes', 'snack', 'is_closed', 'note']) ?? [],
+                $saved->get($date->format('Y-m-d'))?->only(['dishes', 'is_closed', 'note']) ?? [],
                 $date->format('Y-m-d'),
             ))
             ->values()
@@ -177,7 +177,6 @@ class SchoolMenuManager extends Component
             'days' => 'array|max:70',
             'days.*.date' => 'required|date_format:Y-m-d|distinct',
             'days.*.dishes' => 'nullable|string|max:1000',
-            'days.*.snack' => 'nullable|string|max:255',
             'days.*.is_closed' => 'boolean',
             'days.*.note' => 'nullable|string|max:255',
         ], [
@@ -223,7 +222,7 @@ class SchoolMenuManager extends Component
     }
 
     /**
-     * @param  array{date: string, dishes: ?string, snack: ?string, is_closed: bool, note: ?string}  $day
+     * @param  array{date: string, dishes: ?string, is_closed: bool, note: ?string}  $day
      */
     private function saveDay(array $day): void
     {
@@ -241,7 +240,6 @@ class SchoolMenuManager extends Component
         ($existing ?? new SchoolMenuDay(['household_id' => $this->householdId(), 'date' => $day['date']]))
             ->fill([
                 'dishes' => $dishes,
-                'snack' => $day['is_closed'] ? null : (trim($day['snack'] ?? '') ?: null),
                 'is_closed' => $day['is_closed'],
                 'note' => trim($day['note'] ?? '') ?: null,
             ])
@@ -250,14 +248,13 @@ class SchoolMenuManager extends Component
 
     /**
      * @param  array<string, mixed>  $day
-     * @return array{date: string, dishes: string, snack: string, is_closed: bool, note: string}
+     * @return array{date: string, dishes: string, is_closed: bool, note: string}
      */
     private function toFormRow(array $day, ?string $date = null): array
     {
         return [
             'date' => is_string($date) ? $date : $day['date'],
             'dishes' => implode("\n", $day['dishes'] ?? []),
-            'snack' => $day['snack'] ?? '',
             'is_closed' => $day['is_closed'] ?? false,
             'note' => $day['note'] ?? '',
         ];

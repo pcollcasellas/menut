@@ -90,29 +90,28 @@ class SchoolMenuTest extends TestCase
         Queue::assertNothingPushed();
     }
 
-    public function test_extractor_combines_days_weekly_snacks_and_holidays(): void
+    public function test_extractor_normalizes_days_and_holidays(): void
     {
         $this->mockClaude([
             'days' => [
-                ['date' => '2026-12-09', 'dishes' => ['Mongeta verda amb patata', "Llenties eco guisades \n amb verdures", ''], 'snack' => null, 'is_closed' => false, 'note' => null],
-                ['date' => '2026-12-08', 'dishes' => ['FESTIU'], 'snack' => null, 'is_closed' => true, 'note' => 'Festiu'],
-                ['date' => '2026-02-31', 'dishes' => ['Data impossible'], 'snack' => null, 'is_closed' => false, 'note' => null],
-                ['date' => '2026-12-10', 'dishes' => [], 'snack' => null, 'is_closed' => false, 'note' => null],
+                ['date' => '2026-12-09', 'dishes' => ['Mongeta verda amb patata', "Llenties eco guisades \n amb verdures", ''], 'is_closed' => false, 'note' => null],
+                ['date' => '2026-12-08', 'dishes' => ['FESTIU'], 'is_closed' => true, 'note' => 'Festiu'],
+                ['date' => '2026-02-31', 'dishes' => ['Data impossible'], 'is_closed' => false, 'note' => null],
+                ['date' => '2026-12-10', 'dishes' => [], 'is_closed' => false, 'note' => null],
             ],
-            'weekly_snacks' => [['weekday' => 3, 'snack' => 'Pa amb formatge fresc'], ['weekday' => 2, 'snack' => 'Fruita']],
         ]);
 
         $result = app(SchoolMenuExtractor::class)->extract('pdf', 'application/pdf');
 
         $this->assertSame([
-            ['date' => '2026-12-08', 'dishes' => [], 'snack' => null, 'is_closed' => true, 'note' => 'Festiu'],
-            ['date' => '2026-12-09', 'dishes' => ['Mongeta verda amb patata', 'Llenties eco guisades amb verdures'], 'snack' => 'Pa amb formatge fresc', 'is_closed' => false, 'note' => null],
+            ['date' => '2026-12-08', 'dishes' => [], 'is_closed' => true, 'note' => 'Festiu'],
+            ['date' => '2026-12-09', 'dishes' => ['Mongeta verda amb patata', 'Llenties eco guisades amb verdures'], 'is_closed' => false, 'note' => null],
         ], $result['days']);
     }
 
     public function test_extractor_fails_when_there_is_no_menu_in_the_file(): void
     {
-        $this->mockClaude(['days' => [], 'weekly_snacks' => []]);
+        $this->mockClaude(['days' => []]);
 
         $this->expectException(AiException::class);
 
@@ -122,8 +121,7 @@ class SchoolMenuTest extends TestCase
     public function test_job_stores_the_result_and_deletes_the_file(): void
     {
         $this->mockClaude([
-            'days' => [['date' => '2026-12-09', 'dishes' => ['Arròs'], 'snack' => null, 'is_closed' => false, 'note' => null]],
-            'weekly_snacks' => [],
+            'days' => [['date' => '2026-12-09', 'dishes' => ['Arròs'], 'is_closed' => false, 'note' => null]],
         ]);
         $aiRequest = $this->pendingRequestWithFile();
 
@@ -160,8 +158,8 @@ class SchoolMenuTest extends TestCase
     {
         $user = User::factory()->create();
         $aiRequest = AiRequest::factory()->completed(['days' => [
-            ['date' => '2026-12-09', 'dishes' => ['Mongeta', 'Llenties'], 'snack' => 'Pa', 'is_closed' => false, 'note' => null],
-            ['date' => '2026-12-08', 'dishes' => [], 'snack' => null, 'is_closed' => true, 'note' => 'Festiu'],
+            ['date' => '2026-12-09', 'dishes' => ['Mongeta', 'Llenties'], 'is_closed' => false, 'note' => null],
+            ['date' => '2026-12-08', 'dishes' => [], 'is_closed' => true, 'note' => 'Festiu'],
         ]])->create(['household_id' => $user->household_id]);
 
         Livewire::actingAs($user)->test(SchoolMenuManager::class)

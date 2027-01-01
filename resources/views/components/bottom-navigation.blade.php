@@ -6,10 +6,14 @@
         'recipes' => ['Receptes', 'book-open'],
         'school-menu' => ['Escola', 'academic-cap'],
     ];
+
+    if (! auth()->user()->household->school_menu_enabled) {
+        unset($links['school-menu']);
+    }
 @endphp
 
 <nav aria-label="Navegació principal" class="fixed inset-x-0 bottom-0 z-30 border-t border-cream-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
-    <div class="grid grid-cols-5">
+    <div class="grid grid-flow-col auto-cols-fr">
         @foreach($links as $route => [$label, $icon])
             <a
                 href="{{ route($route) }}"

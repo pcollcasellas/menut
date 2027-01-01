@@ -103,7 +103,7 @@ class WeeklyMenu extends Component
     {
         $start = Carbon::parse($this->currentWeekStart);
 
-        return SchoolMenuDay::where('household_id', $this->householdId())
+        return SchoolMenuDay::visibleTo($this->householdId())
             ->whereDate('date', '>=', $start)
             ->whereDate('date', '<=', $start->copy()->addDays(6))
             ->get()

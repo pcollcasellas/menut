@@ -12,7 +12,19 @@ class Household extends Model
 
     protected $fillable = [
         'name',
+        'school_menu_enabled',
     ];
+
+    protected $attributes = [
+        'school_menu_enabled' => true,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'school_menu_enabled' => 'boolean',
+        ];
+    }
 
     public function users(): HasMany
     {

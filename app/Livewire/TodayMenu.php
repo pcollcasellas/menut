@@ -21,7 +21,7 @@ class TodayMenu extends Component
             'days' => collect(['Avui' => $today, 'Demà' => $today->addDay()])
                 ->map(fn (CarbonImmutable $date) => [
                     'date' => $date,
-                    'school' => SchoolMenuDay::where('household_id', $this->householdId())->whereDate('date', $date)->first(),
+                    'school' => SchoolMenuDay::visibleTo($this->householdId())->whereDate('date', $date)->first(),
                     'meals' => $this->mealsFor($date),
                 ]),
         ]);
