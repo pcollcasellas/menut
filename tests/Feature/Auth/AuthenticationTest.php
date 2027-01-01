@@ -83,4 +83,9 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_login_screen_loads_flux_scripts_for_the_navigation_to_the_app(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('/flux/flux', false);
+    }
 }

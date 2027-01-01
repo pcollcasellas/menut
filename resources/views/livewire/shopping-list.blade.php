@@ -69,6 +69,11 @@
                 </div>
             </div>
 
+            <label class="flex items-center gap-2 mb-4 text-sm text-stone-600">
+                <input type="checkbox" wire:model="includeAlreadyAdded" class="rounded border-stone-300 text-forest-600 focus:ring-forest-500">
+                Torna a afegir també els àpats que ja havia afegit
+            </label>
+
             <div class="flex flex-col sm:flex-row justify-end gap-3">
                 <flux:button type="button" wire:click="toggleAddFromRecipes" variant="ghost">
                     Cancel·lar
@@ -77,6 +82,12 @@
                     Afegir ingredients
                 </flux:button>
             </div>
+        </div>
+    @endif
+
+    @if($addedMessage)
+        <div class="mb-6 rounded-lg border border-forest-200 bg-forest-50 px-4 py-3 text-sm text-forest-800" role="status">
+            {{ $addedMessage }}
         </div>
     @endif
 

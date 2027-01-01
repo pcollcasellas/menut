@@ -26,6 +26,10 @@ class ShoppingList extends Component
 
     public string $endMealType = 'dinner';
 
+    public bool $includeAlreadyAdded = false;
+
+    public ?string $addedMessage = null;
+
     public function mount(): void
     {
         // Default date range: current week (Monday to Sunday)
@@ -127,11 +131,16 @@ class ShoppingList extends Component
     {
         ShoppingListItem::where('household_id', $this->householdId())
             ->delete();
+
+        MenuItem::where('household_id', $this->householdId())
+            ->whereNotNull('shopping_list_added_at')
+            ->update(['shopping_list_added_at' => null]);
     }
 
     public function toggleAddFromRecipes(): void
     {
         $this->showAddFromRecipes = ! $this->showAddFromRecipes;
+        $this->addedMessage = null;
     }
 
     public function addFromRecipes(): void
@@ -145,6 +154,7 @@ class ShoppingList extends Component
             ->where('household_id', $this->householdId())
             ->whereDate('date', '>=', $startDateObj)
             ->whereDate('date', '<=', $endDateObj)
+            ->when(! $this->includeAlreadyAdded, fn ($query) => $query->whereNull('shopping_list_added_at'))
             ->get();
 
         // Filter by meal type bounds
@@ -203,6 +213,16 @@ class ShoppingList extends Component
             }
         }
 
+        $addedMenuItemIds = $menuItems
+            ->filter(fn (MenuItem $menuItem) => $menuItem->recipe?->ingredientItems->isNotEmpty())
+            ->pluck('id');
+
+        MenuItem::whereKey($addedMenuItemIds)->update(['shopping_list_added_at' => now()]);
+
+        $this->addedMessage = $ingredientCounts === []
+            ? 'No hi ha ingredients nous per afegir en aquestes dates.'
+            : 'Ingredients afegits: '.count($ingredientCounts).'.';
+        $this->includeAlreadyAdded = false;
         $this->showAddFromRecipes = false;
     }
 
